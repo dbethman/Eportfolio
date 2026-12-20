@@ -85,7 +85,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({project, onClose}) =>
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ink-secondary border border-line hover:bg-subtle rounded-lg transition-colors"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Full Report PDF</span>
+                <span>{project.reportLabel ?? 'Full Report PDF'}</span>
               </a>
             )}
             <button
@@ -334,6 +334,23 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({project, onClose}) =>
           </div>
 
           {/* Engineering Contributions */}
+          {project.workSections ? (
+            <div className="divide-y divide-line">
+              {project.workSections.map(({title, schematic}, index) => (
+                <section key={title} className={schematic ? 'grid sm:grid-cols-2 gap-4 py-5 items-center' : 'py-5'}>
+                  <div>
+                    <h4 className="font-semibold text-ink mb-2">{title}</h4>
+                    <p className="text-sm leading-relaxed text-ink-secondary">{project.highlights[index]}</p>
+                  </div>
+                  {schematic && (
+                    <div className="aspect-[320/175] blueprint-grid bg-canvas rounded-xl border border-line">
+                      <ProjectSchematic type={schematic} />
+                    </div>
+                  )}
+                </section>
+              ))}
+            </div>
+          ) : (
           <div>
             <h4 className="text-sm font-semibold text-ink mb-3">Engineering Scope &amp; Deliverables</h4>
             <ul className="space-y-2.5">
@@ -347,6 +364,8 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({project, onClose}) =>
               ))}
             </ul>
           </div>
+
+          )}
 
           {/* Tools Used */}
           <div className="pt-2 flex flex-wrap items-center justify-between gap-4 border-t border-line">
@@ -362,7 +381,7 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({project, onClose}) =>
                   rel="noopener noreferrer"
                   className="sm:hidden inline-flex items-center gap-1 text-xs font-medium text-accent-text hover:underline"
                 >
-                  <span>Report PDF</span>
+                  <span>{project.reportLabel ?? 'Report PDF'}</span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}

@@ -1,6 +1,6 @@
 import React, {useEffect} from 'react';
 import {ChevronLeft, ChevronRight, ExternalLink, Github, X} from 'lucide-react';
-import {ASRL_UPDATE_PDF, ResearchFigure} from '../data/portfolioData';
+import {ResearchFigure} from '../data/portfolioData';
 
 interface ResearchFigureModalProps {
   figures: ResearchFigure[];
@@ -43,7 +43,7 @@ export const ResearchFigureModal: React.FC<ResearchFigureModalProps> = ({
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-line">
           <div className="min-w-0">
             <p className="text-xs font-mono text-accent-text mb-0.5 truncate">
-              {fig.figureNumber} · ASRL Update (Nov 2026)
+              {fig.figureNumber} · {fig.transferResult ? 'L1–L2 Simulation' : 'Orbital Dynamics'}
               {fig.repoName ? ` · ${fig.repoName}` : ''}
             </p>
             <h3 id="research-figure-title" className="text-lg sm:text-xl font-bold text-ink">
@@ -63,13 +63,13 @@ export const ResearchFigureModal: React.FC<ResearchFigureModalProps> = ({
               </a>
             )}
             <a
-              href={ASRL_UPDATE_PDF}
+              href={fig.imagePath}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-ink-secondary border border-line hover:bg-subtle rounded-lg transition-colors whitespace-nowrap shrink-0"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Full Slide Deck PDF</span>
+              <span>Full-size plot</span>
             </a>
             <button
               type="button"
@@ -110,13 +110,13 @@ export const ResearchFigureModal: React.FC<ResearchFigureModalProps> = ({
                 </a>
               )}
               <a
-                href={ASRL_UPDATE_PDF}
+                href={fig.imagePath}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 font-medium text-ink-secondary hover:underline"
               >
                 <ExternalLink className="w-3.5 h-3.5" />
-                <span>Slide Deck PDF ↗</span>
+                <span>Full-size plot ↗</span>
               </a>
             </div>
           </div>

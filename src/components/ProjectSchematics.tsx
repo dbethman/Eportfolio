@@ -206,11 +206,32 @@ export const ProjectSchematic: React.FC<SchematicProps> = ({type, interactive = 
     );
   }
 
+  if (type === 'fm-modulator') {
+    return (
+      <svg viewBox="0 0 320 175" className="w-full h-full" role="img"
+        aria-label="The antenna cable and AUX cable feed the FM modulator. Its output connects to the antenna input of the head unit.">
+        <g fill="none" stroke="var(--schematic-ink)" strokeWidth="1.8">
+          <path d="M18 54h63v20h29m-6-5 6 5-6 5M205 88h30m-6-5 6 5-6 5"/>
+          <path d="M18 127h63v-23h29m-6-5 6 5-6 5" stroke="var(--schematic-accent)" />
+          <rect x="111" y="56" width="94" height="64" rx="6" fill="var(--schematic-fill)" stroke="var(--schematic-accent)" />
+          <rect x="236" y="56" width="76" height="64" rx="6" fill="var(--schematic-plate)" />
+        </g>
+        <g fill="var(--schematic-ink)" textAnchor="middle" fontSize="12" fontWeight="600">
+          <text x="49" y="44">Antenna</text>
+          <text x="49" y="146" fill="var(--schematic-accent)">AUX cable</text>
+          <text x="158" y="84">FM</text><text x="158" y="100">modulator</text>
+          <text x="274" y="80">Head unit</text>
+          <text x="274" y="99" fontSize="10" fontWeight="400">Antenna in</text>
+        </g>
+      </svg>
+    );
+  }
+
   if (type === 'alternator-diagnostics') {
     return (
       <svg viewBox="0 0 320 175" className="w-full h-full" role="img" aria-label="Ignition coil and alternator circuit diagnostic schematic">
         <text x="24" y="30" fontSize="9.5" fontFamily="IBM Plex Mono, monospace" fill="var(--schematic-muted)">
-          Ignition Coil Continuity &amp; Resistance Spec
+          Ignition Coil Resistance Measurements
         </text>
         <rect x="34" y="48" width="108" height="84" rx="6" fill="var(--schematic-fill)" stroke="var(--color-line-strong)" strokeWidth="1.2" />
         <path d="M 54 78 Q 62 64 70 78 Q 78 64 86 78 Q 94 64 102 78 Q 110 64 118 78" fill="none" stroke="var(--schematic-accent)" strokeWidth="2" />

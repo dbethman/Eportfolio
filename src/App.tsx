@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   Check,
   Copy,
-  ExternalLink,
   FileText,
   Github,
   Linkedin,
@@ -14,7 +13,6 @@ import {
 } from 'lucide-react';
 import {
   ASRL_FIGURES,
-  ASRL_UPDATE_PDF,
   CAMPUS_INVOLVEMENT,
   COURSEWORK_ITEMS,
   COURSEWORK_SUMMARY,
@@ -46,16 +44,42 @@ type CourseworkTab = 'All' | CourseworkItem['group'];
 
 const COURSEWORK_TABS: {id: CourseworkTab; label: string}[] = [
   {id: 'All', label: 'All Coursework'},
-  {id: 'Fall 2026 & Spring 2027', label: 'Fall 2026 & Spring 2027'},
+  {id: 'Spring 2027', label: 'Spring 2027'},
   {id: 'Completed Core', label: 'Completed (B- & Above)'},
   {id: 'Senior Sequence', label: 'Senior Sequence'},
 ];
 
+const researchProjects = [
+  {
+    id: 'orbital-family-generation',
+    title: 'Orbital Family Generation',
+    summary: 'I used single shooting to find periodic orbits in the Earth–Moon system. I then used pseudo-arclength continuation to trace families of planar Lyapunov and three-dimensional halo orbits around L1, L2, and L3.',
+    modules: RESEARCH_MODULES.slice(0, 2),
+    repo: RESEARCH_REPOS[0],
+    figures: ASRL_FIGURES.slice(0, 3),
+  },
+  {
+    id: 'manifold-generation',
+    title: 'Manifold Generation',
+    summary: 'Starting from those periodic orbits, I traced paths that approach or depart each orbit. I compared their crossings on a Poincaré section to find candidate connections between L1 and L2.',
+    modules: [RESEARCH_MODULES[2]],
+    repo: RESEARCH_REPOS[1],
+    figures: ASRL_FIGURES.slice(3, 6),
+  },
+  {
+    id: 'trajectory-design',
+    title: 'Trajectory Design',
+    summary: 'I used optimal control in ASSET to connect an unstable L1 manifold to a stable L2 manifold. At full throttle, the thruster provides 0.01 m/s² of acceleration. The transfer peaks at about 0.37% throttle (3.7 × 10⁻⁵ m/s²) before the spacecraft coasts toward L2.',
+    modules: [RESEARCH_MODULES[3]],
+    figures: ASRL_FIGURES.slice(6),
+  },
+];
+
 export default function App() {
+  const [loopTransfer, setLoopTransfer] = useState(false);
   const [activeCategory, setActiveCategory] = useState<ProjectCategory>('All');
   const [originFilter, setOriginFilter] = useState<'All' | 'School Project' | 'Personal Project'>('All');
   const [selectedSkill, setSelectedSkill] = useState<string | null>(null);
-  const [activeModuleId, setActiveModuleId] = useState<string>(RESEARCH_MODULES[0].id);
   const [activeCourseTab, setActiveCourseTab] = useState<CourseworkTab>('All');
   const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
   const [activeFigureIndex, setActiveFigureIndex] = useState<number | null>(null);
@@ -65,12 +89,13 @@ export default function App() {
 
   const schoolCount = PROJECTS.filter((p) => p.origin === 'School Project').length;
   const personalCount = PROJECTS.filter((p) => p.origin === 'Personal Project').length;
-  const heroFigure = ASRL_FIGURES[3];
+  const [figureGroup, setFigureGroup] = useState(researchProjects[1]);
+  const heroFigure = researchProjects[1].figures[0];
 
-  const activeModule = useMemo(
-    () => RESEARCH_MODULES.find((m) => m.id === activeModuleId) ?? RESEARCH_MODULES[0],
-    [activeModuleId],
-  );
+  function openFigure(group: typeof researchProjects[number], index: number) {
+    setFigureGroup(group);
+    setActiveFigureIndex(index);
+  }
 
   const filteredCoursework = useMemo(() => {
     if (activeCourseTab === 'All') return COURSEWORK_ITEMS;
@@ -306,7 +331,7 @@ export default function App() {
             <div className="lg:col-span-6 flex flex-col">
               <button
                 type="button"
-                onClick={() => setActiveFigureIndex(3)}
+                onClick={() => openFigure(researchProjects[1], 0)}
                 className="group flex flex-col justify-between h-full text-left bg-surface border border-line hover:border-line-strong rounded-2xl overflow-hidden transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
               >
                 <div className="px-5 py-3.5 border-b border-line flex items-center justify-between gap-3 bg-surface">
@@ -376,237 +401,74 @@ export default function App() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-8">
-              {/* Module Selector Column */}
-              <div className="lg:col-span-5 flex flex-col divide-y divide-line border border-line rounded-xl overflow-hidden bg-canvas/55">
-                {RESEARCH_MODULES.map((mod) => {
-                  const isActive = mod.id === activeModule.id;
-                  return (
-                    <button
-                      key={mod.id}
-                      type="button"
-                      onClick={() => setActiveModuleId(mod.id)}
-                      className={`text-left px-5 py-4 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-accent ${
-                        isActive ? 'bg-surface' : 'hover:bg-surface/65'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-3 mb-1">
-                        <span
-                          className={`text-xs font-mono tabular-nums ${
-                            isActive ? 'text-accent-text font-semibold' : 'text-ink-muted'
-                          }`}
-                        >
-                          {mod.index}.
-                        </span>
-                        <span className="text-xs text-ink-muted truncate">
-                          {mod.methods.slice(0, 2).join(' · ')}
-                        </span>
-                      </div>
-                      <p
-                        className={`text-sm font-semibold ${
-                          isActive ? 'text-ink' : 'text-ink-secondary'
-                        }`}
-                      >
-                        {mod.title}
-                      </p>
-                      <p className="text-xs text-ink-muted mt-1">{mod.focus}</p>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Active Module Detail Stage */}
-              <div className="lg:col-span-7 flex flex-col justify-between p-6 sm:p-8 bg-canvas/40 border border-line rounded-xl">
-                <div className="space-y-6">
-                  <div>
-                    <p className="text-xs font-mono text-accent-text mb-1">
-                      {activeModule.index}. {activeModule.focus}
-                    </p>
-                    <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                      {activeModule.title}
+            <nav aria-label="Research projects" id="asrl-repos" className="flex flex-wrap gap-x-6 gap-y-3 py-5 text-sm font-semibold text-accent-text">
+              {researchProjects.map((project, index) => (
+                <a key={project.id} href={`#${project.id}`} className="hover:underline underline-offset-4">
+                  <span className="font-mono text-ink-muted mr-2">0{index + 1}</span>{project.title} ↓
+                </a>
+              ))}
+            </nav>
+            <div id="asrl-figures" className="scroll-mt-24">
+            {researchProjects.map((project, index) => (
+              <section key={project.id} id={project.id} aria-labelledby={project.id + '-title'}
+                className="scroll-mt-20 border-t border-line py-10 space-y-6 last:pb-0">
+                <div className="flex flex-wrap justify-between items-start gap-4">
+                  <div className="max-w-3xl space-y-3">
+                    <h3 id={project.id + '-title'} className="text-2xl font-bold tracking-tight text-ink">
+                      <span className="font-mono text-accent-text mr-3 text-lg">0{index + 1}</span>{project.title}
                     </h3>
+                    <p className="text-sm sm:text-base leading-relaxed text-ink-secondary">{project.summary}</p>
                   </div>
-
-                  {/* Key Parameters Row */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-4 border-y border-line">
-                    {activeModule.parameters.map((param) => (
-                      <div key={param.label}>
-                        <p className="text-xs text-ink-muted mb-0.5">{param.label}</p>
-                        <p className="text-sm font-semibold font-mono text-ink">
-                          {param.value}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  {/* Bullet Details */}
-                  <ol className="space-y-3">
-                    {activeModule.details.map((detail, idx) => (
-                      <li
-                        key={idx}
-                        className="flex items-start gap-2.5 text-sm text-ink-secondary leading-relaxed"
-                      >
-                        <span className="font-mono text-xs text-accent-text mt-1 tabular-nums shrink-0">
-                          {idx + 1}.
-                        </span>
-                        <span>{detail}</span>
-                      </li>
-                    ))}
-                  </ol>
-                </div>
-
-                <div className="pt-6 mt-6 border-t border-line flex flex-wrap items-center justify-between gap-3 text-xs text-ink-muted">
-                  <div>
-                    <span className="font-semibold text-ink mr-2">Methods &amp; Stack:</span>
-                    {activeModule.methods.join(' · ')}
-                  </div>
-                  <div className="flex flex-wrap items-center gap-4 shrink-0">
-                    {activeModule.repoUrl && (
-                      <a
-                        href={activeModule.repoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-ink hover:text-accent-text hover:underline whitespace-nowrap"
-                      >
-                        <Github className="w-3.5 h-3.5 text-accent-text" />
-                        <span>{activeModule.repoName ?? 'GitHub Repo'} ↗</span>
-                      </a>
-                    )}
-                    <a
-                      href="#asrl-figures"
-                      className="font-medium text-accent-text hover:underline whitespace-nowrap shrink-0"
-                    >
-                      View Generated ASRL Plots Below ↓
+                  {project.repo && (
+                    <a href={project.repo.url} target="_blank" rel="noopener noreferrer"
+                      className="flex gap-2 items-center border border-line rounded-lg px-4 py-2 text-sm hover:bg-subtle"
+                      aria-label={project.title + ' on GitHub'}>
+                      <Github className="w-4 h-4" /> View code ↗
                     </a>
-                  </div>
+                  )}
+                </div>
+                {project.id === 'trajectory-design' && (
+<section id="transfer-animation" aria-labelledby="transfer-title"
+              className="scroll-mt-24 grid lg:grid-cols-3 gap-6 items-center">
+              <div className="space-y-4">
+                <p className="text-xs font-medium text-accent-text">Earth–Moon system · Simulation</p>
+                <h4 id="transfer-title" className="text-2xl font-bold tracking-tight text-ink">
+                  L1 to L2 low-thrust transfer
+                </h4>
+                <p id="transfer-description" className="text-sm leading-relaxed text-ink-secondary">
+                  Follow the white spacecraft marker around the Moon. The dashed line tracks the same instant on the throttle plot below. After 11.8580 days, thrust drops to zero and the spacecraft follows the blue arc toward L2.
+                </p>
+                <dl className="grid grid-cols-2 gap-3 border-y border-line py-4">
+                  <div><dt className="text-xs text-ink-muted">Total Δv</dt><dd className="font-mono font-semibold text-ink">5.2996 m/s</dd></div>
+                  <div><dt className="text-xs text-ink-muted">Flight time</dt><dd className="font-mono font-semibold text-ink">21.4165 days</dd></div>
+                </dl>
+                <div className="flex flex-wrap items-center gap-5 text-sm">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" checked={loopTransfer} onChange={e => setLoopTransfer(e.target.checked)} />
+                    Loop video
+                  </label>
+                  <a className="text-accent-text underline underline-offset-4" href="/assets/asrl_plots/L1_L2_transfer.mp4" target="_blank" rel="noopener noreferrer">Open MP4 ↗</a>
                 </div>
               </div>
-            </div>
-
-            {/* Open-Source ASRL Research Repositories */}
-            <div id="asrl-repos" className="mt-14 pt-10 border-t border-line space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-accent-text">
-                    Public Astrodynamics Codebases · Python &amp; ASSET
-                  </p>
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                    Open-Source Research Repositories (GitHub)
-                  </h3>
-                </div>
-                <a
-                  href={PROFILE.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-ink-secondary bg-canvas border border-line hover:border-line-strong hover:bg-subtle rounded-lg transition-colors whitespace-nowrap shrink-0"
-                >
-                  <Github className="w-3.5 h-3.5 text-accent-text" />
-                  <span>github.com/dbethman</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 text-ink-muted" />
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {RESEARCH_REPOS.map((repo) => (
-                  <article
-                    key={repo.id}
-                    className="flex flex-col justify-between p-6 bg-canvas/55 border border-line hover:border-line-strong rounded-xl transition-colors space-y-5"
-                  >
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-4">
-                        <div className="space-y-1 min-w-0">
-                          <p className="text-xs font-mono text-accent-text truncate">
-                            dbethman / {repo.repoName}
-                          </p>
-                          <h4 className="text-base sm:text-lg font-bold tracking-tight text-ink">
-                            {repo.title}
-                          </h4>
-                        </div>
-                        <a
-                          href={repo.url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          aria-label={`Open ${repo.repoName} on GitHub`}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-accent-text bg-surface border border-line hover:border-line-strong hover:bg-subtle rounded-lg transition-colors whitespace-nowrap shrink-0"
-                        >
-                          <Github className="w-3.5 h-3.5" />
-                          <span>View Code</span>
-                          <ArrowUpRight className="w-3.5 h-3.5" />
-                        </a>
-                      </div>
-
-                      <p className="text-sm text-ink-secondary leading-relaxed">
-                        {repo.summary}
-                      </p>
-
-                      <ul className="space-y-2 pt-1">
-                        {repo.highlights.map((bullet, idx) => (
-                          <li
-                            key={idx}
-                            className="flex items-start gap-2.5 text-xs sm:text-sm text-ink-secondary leading-relaxed"
-                          >
-                            <span className="font-mono text-xs text-accent-text mt-0.5 tabular-nums shrink-0">
-                              {idx + 1}.
-                            </span>
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-
-                    <div className="pt-4 border-t border-line space-y-1.5 text-xs">
-                      <p className="font-mono text-ink-muted truncate">
-                        <span className="text-ink-secondary font-sans font-semibold mr-2">
-                          Key Scripts:
-                        </span>
-                        {repo.keyFiles.join(' · ')}
-                      </p>
-                      <p className="font-mono text-ink-muted truncate">
-                        <span className="text-ink-secondary font-sans font-semibold mr-2">
-                          Stack:
-                        </span>
-                        {repo.stack.join(' · ')}
-                      </p>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            </div>
-
-            {/* ASRL Generated Research Figures Gallery */}
-            <div id="asrl-figures" className="mt-14 pt-10 border-t border-line space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-                <div className="space-y-1">
-                  <p className="text-xs font-medium text-accent-text">
-                    Generated Computational Output · ASRL Update (Nov 2026)
-                  </p>
-                  <h3 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
-                    CR3BP Orbit Families, Manifolds &amp; Poincaré Transfer Plots
-                  </h3>
-                </div>
-                <a
-                  href={ASRL_UPDATE_PDF}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-ink-secondary bg-canvas border border-line hover:border-line-strong hover:bg-subtle rounded-lg transition-colors whitespace-nowrap shrink-0"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-ink-muted" />
-                  <span>View ASRL Slide Deck PDF</span>
-                </a>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {ASRL_FIGURES.map((fig, idx) => (
+              <video className="w-full lg:col-span-2 rounded-xl border border-line bg-white"
+                controls playsInline preload="none" loop={loopTransfer} width="1650" height="1350"
+                aria-labelledby="transfer-title" aria-describedby="transfer-description"
+                poster="/assets/asrl_plots/transfer-poster.webp" src="/assets/asrl_plots/L1_L2_transfer.mp4" />
+            </section>
+                )}
+              <div className="grid grid-cols-1 md:grid-cols-6 gap-6">
+                {project.figures.map((fig, idx) => (
                   <article
                     key={fig.id}
-                    className="group flex flex-col bg-canvas/55 border border-line hover:border-line-strong rounded-xl overflow-hidden transition-colors"
+                    id={fig.id}
+                    className={`scroll-mt-24 ${fig.transferResult ? (fig.id === 'transfer-throttle' ? 'md:col-span-full' : 'md:col-span-3') : 'md:col-span-2'} group flex flex-col bg-canvas/55 border border-line hover:border-line-strong rounded-xl overflow-hidden transition-colors`}
                   >
                     <button
                       type="button"
-                      onClick={() => setActiveFigureIndex(idx)}
+                      onClick={() => openFigure(project, idx)}
                       className="flex flex-col h-full text-left cursor-pointer focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-accent"
                     >
-                      <div className="aspect-[4/3] w-full bg-white border-b border-line p-3 flex items-center justify-center overflow-hidden">
+                      <div className="h-60 w-full bg-white border-b border-line p-3 flex items-center justify-center overflow-hidden">
                         <img
                           src={fig.imagePath}
                           alt={`${fig.title} — ${fig.subtitle}`}
@@ -632,6 +494,24 @@ export default function App() {
                   </article>
                 ))}
               </div>
+
+                <details className="border-y border-line py-3 text-sm">
+                  <summary className="cursor-pointer font-semibold text-accent-text">
+                    {project.repo ? 'Methods and source files' : 'Optimization methods and ongoing work'}
+                  </summary>
+                  {project.modules.map(mod => (
+                    <div key={mod.id} className="mt-5 space-y-2">
+                      <h4 className="font-semibold">{mod.title}</h4>
+                      <ul className="list-disc pl-5 space-y-2 text-ink-secondary leading-relaxed">
+                        {mod.details.map(detail => <li key={detail}>{detail}</li>)}
+                      </ul>
+                      <p className="text-xs text-ink-muted">{mod.methods.join(' · ')}</p>
+                    </div>
+                  ))}
+                  {project.repo && <p className="mt-4 text-xs font-mono break-words">{project.repo.keyFiles.join(' · ')}</p>}
+                </details>
+              </section>
+            ))}
             </div>
           </div>
         </section>
@@ -647,7 +527,7 @@ export default function App() {
                 Engineering Projects &amp; Technical Systems
               </h2>
               <p className="text-sm text-ink-muted leading-relaxed">
-                Select any project card to inspect interactive engineering diagrams, governing calculations, and deliverables.
+                Select a project to see my contribution, the tools I used, and the results.
               </p>
             </div>
 
@@ -748,7 +628,8 @@ export default function App() {
                 return (
                   <article
                     key={project.id}
-                    className={`group flex flex-col bg-surface border border-line hover:border-line-strong rounded-2xl overflow-hidden transition-colors ${spanClass}`}
+                    id={project.id}
+                    className={`scroll-mt-24 group flex flex-col bg-surface border border-line hover:border-line-strong rounded-2xl overflow-hidden transition-colors ${spanClass}`}
                   >
                     <button
                       type="button"
@@ -926,7 +807,7 @@ export default function App() {
                 Academic Coursework &amp; Technical Track
               </h2>
               <p className="text-sm text-ink-muted leading-relaxed">
-                Completed coursework with grades B- or higher, active 2026–2027 aerodynamics and structures classes, and planned senior sequence.
+                Selected courses completed through Fall 2026 with a B- or higher, Spring 2027 registration, and planned senior courses.
               </p>
             </div>
 
@@ -1107,7 +988,7 @@ export default function App() {
                 Connect with {PROFILE.name}
               </h2>
               <p className="text-sm text-ink-secondary">
-                Open to aerospace engineering internships, astrodynamics research, and propulsion/structures opportunities.
+                Open to aerospace engineering internships, astrodynamics research, and any interesting opportunities!
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3">
@@ -1169,7 +1050,7 @@ export default function App() {
       {/* Modals */}
       <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
       <ResearchFigureModal
-        figures={ASRL_FIGURES}
+        figures={figureGroup.figures}
         activeIndex={activeFigureIndex}
         onSelectIndex={setActiveFigureIndex}
       />

@@ -8,7 +8,8 @@ export type SchematicType =
   | 'naca-structure'
   | 'airfoil-testing'
   | 'alternator-diagnostics'
-  | 'coilover-brakes';
+  | 'coilover-brakes'
+  | 'fm-modulator';
 
 export interface ProjectItem {
   id: string;
@@ -24,6 +25,7 @@ export interface ProjectItem {
   secondaryMetricLabel: string;
   secondaryMetricValue: string;
   highlights: string[];
+  workSections?: {title: string; schematic?: SchematicType}[];
   tools: string[];
   schematic?: SchematicType;
   featured?: boolean;
@@ -31,6 +33,7 @@ export interface ProjectItem {
   coverStyle?: 'plot' | 'photo';
   galleryTabLabel?: string;
   reportPdfPath?: string;
+  reportLabel?: string;
   comparisonPhotos?: {
     before: {
       label: string;
@@ -99,6 +102,7 @@ export interface SkillGroup {
 export interface ResearchFigure {
   id: string;
   figureNumber: string;
+  transferResult?: boolean;
   title: string;
   subtitle: string;
   imagePath: string;
@@ -113,13 +117,12 @@ export interface CourseworkItem {
   title: string;
   credits: string;
   term: string;
-  group: 'Completed Core' | 'Fall 2026 & Spring 2027' | 'Senior Sequence';
+  group: 'Completed Core' | 'Spring 2027' | 'Senior Sequence';
   discipline: 'Aerospace & ME' | 'Math & Science' | 'Honors & Gen Ed';
   status: 'Completed' | 'In Progress' | 'Preregistered' | 'Planned';
   highlight?: string;
 }
 
-export const ASRL_UPDATE_PDF = '/assets/aistudio/ASRL_Update_11-10-2026_88830cac.pdf';
 
 export const ASRL_FIGURES: ResearchFigure[] = [
   {
@@ -194,6 +197,36 @@ export const ASRL_FIGURES: ResearchFigure[] = [
     repoName: 'Invariant_Manifold_and_Poincare_Section_Generation',
     repoUrl: 'https://github.com/dbethman/Invariant_Manifold_and_Poincare_Section_Generation',
   },
+  {
+    id: 'manifold-match',
+    figureNumber: 'Figure 07',
+    transferResult: true,
+    title: 'L1 and L2 Manifold Match',
+    subtitle: 'Departure and arrival paths before thrust optimization',
+    imagePath: '/assets/asrl_plots/fig_07_manifolds.webp',
+    metrics: ['Red: L1 unstable', 'Blue: L2 stable'],
+    description: 'The solid black orbit surrounds L1 and the dashed orbit surrounds L2. The two colored arcs approach the same section to the right of the Moon. Their apparent overlap in position does not establish a velocity match.',
+  },
+  {
+    id: 'optimized-transfer',
+    figureNumber: 'Figure 08',
+    transferResult: true,
+    title: 'Optimized L1–L2 Transfer',
+    subtitle: 'Low-thrust connector in red, ballistic coast in blue',
+    imagePath: '/assets/asrl_plots/fig_07_transfer.webp',
+    metrics: ['Δv = 5.2996 m/s', 'Transfer: 21.4165 days'],
+    description: 'The spacecraft follows the red path around the Moon under low thrust. At the red–blue junction, the engine shuts off and the spacecraft coasts toward the L2 orbit. Both axes use nondimensional coordinates.',
+  },
+  {
+    id: 'transfer-throttle',
+    figureNumber: 'Figure 09',
+    transferResult: true,
+    title: 'L1–L2 Thrust History',
+    subtitle: 'Throttle setting over the full transfer',
+    imagePath: '/assets/asrl_plots/fig_08_thrust.webp',
+    metrics: ['Powered: 11.8580 days', 'Coast: 9.5585 days'],
+    description: 'Throttle peaks near days 7.3 and 11.4. The larger peak reaches about 0.37% of full throttle. When the red connector ends, throttle drops to zero for the remaining 9.56 days.',
+  },
 ];
 
 export const RESEARCH_REPOS: ResearchRepository[] = [
@@ -244,39 +277,16 @@ export const PROFILE = {
   location: 'Tuscaloosa, AL',
   graduation: 'May 2028',
   degree: 'B.S. in Aerospace Engineering',
-  gpa: '3.1 / 4.0',
+  gpa: '3.2 / 4.0',
   email: 'dbethman@gmail.com',
   phone: '(779) 216-0361',
   linkedin: 'https://www.linkedin.com/in/dbethman',
   github: 'https://github.com/dbethman',
   resumePath: '/assets/aistudio/Bethman_Dylan_Resume_58980ba2.pdf',
-  heroHeadline: 'Astrodynamics, Structural Design, and Hands-On Hardware Engineering.',
+  heroHeadline: 'Astrodynamics, Trajectory Design, and Hands-On Engineering.',
   heroLead:
-    'Aerospace Engineering student at The University of Alabama researching multi-body trajectory optimization in the Astrodynamics and Space Research Laboratory, alongside structural wing design, Formula SAE powertrain testing, and full mechanical rebuilds.',
+    'I study aerospace engineering at The University of Alabama. In the Astrodynamics and Space Research Laboratory, I am learning to use Python and ASSET to generate trajectories with complex constraints. My hands-on work ranges from rebuilding a Yamaha engine to integrating a Raspberry Pi into a 3D-Printer.',
 };
-
-export const HERO_METRICS = [
-  {
-    label: 'Research Lab',
-    value: 'Astrodynamics & Space',
-    sub: 'CR3BP, RKF45 & ASSET under Dr. Rohan Sood',
-  },
-  {
-    label: 'Education',
-    value: 'B.S. Aerospace · 2028',
-    sub: 'The University of Alabama · Junior (78% Complete)',
-  },
-  {
-    label: 'Technical Builds',
-    value: '5 Engineering Projects',
-    sub: '2 Aerospace & CFD · 3 Mechanical Rebuilds',
-  },
-  {
-    label: 'Academic Merit',
-    value: '4× UA Scholarships',
-    sub: 'Presidential, Provost, Competitive & Engineering',
-  },
-];
 
 export const RESEARCH_MODULES: ResearchModule[] = [
   {
@@ -337,18 +347,18 @@ export const RESEARCH_MODULES: ResearchModule[] = [
   {
     id: 'asset-optimization',
     index: '4',
-    title: 'ASSET Optimization & Propulsion Constraints',
-    focus: 'High-speed optimal control with realistic spacecraft models',
-    methods: ['ASSET Toolkit', 'odePhase', 'Propulsion Constraints', 'ΔV Limits'],
+    title: 'Low-Thrust Transfer from L1 to L2',
+    focus: 'Connecting invariant manifolds with a smooth throttle profile',
+    methods: ['ASSET', 'Optimal control', 'CR3BP'],
     details: [
-      'Completed formal ASSET (Astrodynamics Software and Science Enabling Toolkit) training for Python-based orbital trajectory optimization.',
-      'Combined ASSET odePhase and NumPy in single-shooting numerical integration workflows to compute complete planar Lyapunov and Halo orbit families.',
-      'Mapping propulsion system specifications to constraint methods for trajectory optimization, adding advanced propulsion constraints for efficient and realistic orbital transfers.',
+      'I used Poincaré sections to find candidate connections between the unstable manifold of an L1 orbit and the stable manifold of an L2 orbit.',
+      'I then used optimal control in ASSET to connect the two trajectories. The simulated transfer required 5.30 m/s of Δv while maintaining smooth throttle control.',
+      'I am integrating solar radiation pressure, atmospheric drag using NRLMSISE-00, and spherical harmonic gravity using the Pines method. I am also learning state estimation covariance and propulsion system mapping.',
     ],
     parameters: [
-      {label: 'Toolkit', value: 'ASSET (odePhase)'},
-      {label: 'Constraints', value: 'Propulsion & ΔV'},
-      {label: 'Objective', value: 'Optimal Transfers'},
+      {label: 'System', value: 'Earth–Moon'},
+      {label: 'Transfer', value: 'L1 → L2'},
+      {label: 'Simulated Δv', value: '5.30 m/s'},
     ],
   },
 ];
@@ -424,29 +434,29 @@ export const PROJECTS: ProjectItem[] = [
   },
   {
     id: 'naca-airfoil-testing',
-    title: 'NACA Airfoil Aerodynamic Study (Python, XFOIL & ANSYS)',
+    title: 'NACA Airfoil Aerodynamic Study (Python & XFOIL)',
     category: 'Astrodynamics & Simulation',
     origin: 'School Project',
     term: 'Fall 2026',
     location: 'Tuscaloosa, AL',
-    teamContext: 'Group 13 · Python Automation & CFD',
+    teamContext: 'Group 13 · Python Automation & XFOIL',
     summary:
-      'Authored Python automation scripts driving 160-node XFOIL sweeps across six NACA airfoils (1509, 3309, 0012, 2112, 2312, 4412) and Reynolds numbers (5×10⁴ to 10⁷), cross-checked against Thin Airfoil Theory and ANSYS Fluent CFD.',
+      'Authored Python automation scripts driving 160-node XFOIL sweeps across six NACA airfoils (1509, 3309, 0012, 2112, 2312, 4412) and Reynolds numbers (5×10⁴ to 10⁷), cross-checked against Thin Airfoil Theory.',
     primaryMetricLabel: 'Airfoils & Re Range',
     primaryMetricValue: '6 NACA · 5e4–1e7',
-    secondaryMetricLabel: 'ANSYS NACA 1509 Cl(0°)',
-    secondaryMetricValue: '0.18 (160-Node XFOIL)',
+    secondaryMetricLabel: 'Angle of Attack',
+    secondaryMetricValue: '−4° to 14°',
     highlights: [
       'Performed analytical Thin Airfoil Theory derivations by hand for NACA 1509 (α_L=0 = −0.02 rad, Cm,c/4 = −0.3142) and NACA 0012, and cross-checked all six airfoils.',
       'Developed Python automation scripts (160 panel nodes, ITER 200, α = −4° to 14°) generating all parametric XFOIL lift curves, Reynolds sweeps (drone to 747 scale), and thickness-to-chord contours (4%–20%).',
       'Evaluated inviscid vs. viscous (Re = 10⁶) Cp distributions, drag polars (CL vs CD), and peak aerodynamic efficiency (L/D), demonstrating why 9%-thick profiles outperform 12%-thick profiles in viscous L/D.',
-      'Validated NACA 1509 inviscid lift in ANSYS Fluent using a 40 m circular computational mesh (Cl = 0.18 at α = 0°).',
     ],
-    tools: ['Python', 'XFOIL', 'ANSYS Fluent', 'NumPy / Matplotlib', 'Thin Airfoil Theory'],
+    tools: ['Python', 'XFOIL', 'NumPy / Matplotlib', 'Thin Airfoil Theory'],
     schematic: 'airfoil-testing',
     featured: true,
     coverImagePath: '/assets/airfoil_project/fig_drag_polar_ld.png',
-    reportPdfPath: '/assets/aistudio/Airfoil_Project_Group_13_53730e77.pdf',
+    reportLabel: 'Appendices PDF',
+    reportPdfPath: '/assets/aistudio/NACA_Appendices.pdf',
     galleryFigures: [
       {
         title: 'Drag Polars & L/D Efficiency (Re = 10⁶)',
@@ -473,35 +483,49 @@ export const PROJECTS: ProjectItem[] = [
         caption: 'NACA 1509 Cp profiles at α = 0°, 4°, 8°, and 12° illustrating suction reduction, transition kink, and trailing-edge separation.',
         imagePath: '/assets/airfoil_project/fig_cp_1509.png',
       },
-      {
-        title: 'ANSYS Fluid Airfoil Mesh',
-        caption: 'Structured inflation-layer mesh around the NACA 1509 profile inside a 40 m circular computational domain.',
-        imagePath: '/assets/airfoil_project/fig_ansys_mesh.png',
-      },
     ],
   },
   {
-    id: 'alternator-rebuild',
-    title: 'Alternator Rebuild & Electrical Diagnostics',
+    id: 'lexus-ls400',
+    title: 'Lexus LS400 Repairs & Upgrades',
     category: 'Mechanical & Hardware',
     origin: 'Personal Project',
-    term: 'Summer 2026',
+    term: '2025–2026',
     location: 'Manhattan, IL',
-    teamContext: 'Independent Mechanical & Electrical Build',
-    summary:
-      'Completely tore down and rebuilt an automotive alternator and executed multimeter resistance diagnostics across the ignition and charging systems.',
-    primaryMetricLabel: 'Ignition Coil Spec',
-    primaryMetricValue: '12.6 kΩ / 0.7 Ω',
-    secondaryMetricLabel: 'Scope',
-    secondaryMetricValue: 'Rebuild + Diagnostics',
-    highlights: [
-      'Disassembled and rebuilt the alternator, replacing the rectifier bridge, bearings, carbon brushes, and rubber insulation components.',
-      'Performed comprehensive engine diagnostics via resistance and continuity testing, verifying ignition coil windings (12.6 kΩ secondary, 0.7 Ω primary) prior to replacement.',
-      'Executed preventative maintenance replacing the power steering pump, ignition coil, spark plug wires, spark plugs, distributor cap, and battery.',
+    teamContext: 'Independent work on my own car',
+    summary: 'I rebuilt the alternator, upgraded the suspension and brakes, and added a wired AUX input while keeping the original head unit.',
+    primaryMetricLabel: 'Suspension',
+    primaryMetricValue: 'Megan Racing coilovers',
+    secondaryMetricLabel: 'Audio',
+    secondaryMetricValue: 'Wired FM modulator',
+    workSections: [
+      {title: 'Suspension & brakes', schematic: 'coilover-brakes'},
+      {title: 'Charging & ignition', schematic: 'alternator-diagnostics'},
+      {title: 'Wired AUX installation', schematic: 'fm-modulator'},
+      {title: 'Steering & interior repairs'},
     ],
-    tools: ['Multimeter Diagnostics', 'Mechanical Disassembly', 'Automotive Electrical'],
-    schematic: 'alternator-diagnostics',
+    highlights: [
+      'I replaced the factory suspension with adjustable Megan Racing coilovers and new bushings. I set the ride height and checked wheel clearance, then installed upgraded brake pads and rotors.',
+      'I rebuilt the alternator with a new rectifier, bearings, carbon brushes, and rubber insulators. Before replacing the ignition coil, I measured 0.7 Ω across the primary winding and 12.6 kΩ across the secondary. I also replaced the spark plugs, plug wires, distributor cap, and battery.',
+      'I connected a wired FM modulator between the antenna cable and the head unit. The AUX cable feeds audio into the modulator, which sends it through the radio’s antenna input. I can play audio by tuning the radio to the modulator’s FM frequency.',
+      'I replaced the power steering pump and 3D-printed replacement brackets for the broken A/C vents.',
+    ],
+    tools: ['Multimeter diagnostics', 'Alternator rebuild', 'Suspension geometry', 'Brake service', 'FM modulation', '3D printing'],
     featured: true,
+    comparisonPhotos: {
+      before: {
+        label: 'Before · Stock',
+        caption: 'Baseline factory struts and OEM wheels prior to suspension overhaul.',
+        imagePath: '/assets/aistudio/1000004517_2c7156ad.JPG',
+        objectPosition: '50% 56%',
+      },
+      after: {
+        label: 'After · Coilovers',
+        caption: 'Lowered stance after Megan Racing coilover, bushing, brake, and wheel installation.',
+        imagePath: '/assets/aistudio/1000014434_608e55b6.JPG',
+        objectPosition: '50% 54%',
+      },
+    },
   },
   {
     id: 'engine-rebuild-250cc',
@@ -543,41 +567,146 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
-    id: 'suspension-brakes',
-    title: 'Coilover Suspension & Braking System Overhaul',
-    category: 'Mechanical & Hardware',
-    origin: 'Personal Project',
-    term: 'Summer 2025',
-    location: 'Manhattan, IL',
-    teamContext: 'Independent Chassis Upgrade · Lexus LS400',
-    summary:
-      'Upgraded vehicle chassis dynamics, ride height geometry, and stopping performance by installing Megan Racing coilovers, replacement suspension bushings, and upgraded rotors and brake pads.',
-    primaryMetricLabel: 'Suspension',
-    primaryMetricValue: 'Megan Racing Coilovers',
-    secondaryMetricLabel: 'Braking',
-    secondaryMetricValue: 'Upgraded Rotors & Pads',
+    id: 'tensegrity',
+    title: 'Self-Deploying Tensegrity Structure',
+    category: 'Aerospace & Structures',
+    origin: 'School Project',
+    term: 'Fall 2026',
+    location: 'Tuscaloosa, AL',
+    teamContext: 'Aerospace Structures Lab · Team project',
+    summary: 'Our five-rod structure supported 5 lb without the rods touching. I modeled how tension in 15 cables holds the assembly in equilibrium before loading.',
+    primaryMetricLabel: 'Test load',
+    primaryMetricValue: '5 lb',
+    secondaryMetricLabel: 'Measured rod strain',
+    secondaryMetricValue: '−24 µε',
     highlights: [
-      'Removed factory MacPherson/double-wishbone strut assemblies and installed adjustable Megan Racing coilovers alongside replacement suspension bushings to dial in lowered stance and damping response.',
-      'Researched, selected, and installed upgraded brake rotors and performance pads to improve thermal fade resistance and stopping consistency.',
-      'Dialed corner ride height and wheel-well clearance from stock winter height to a balanced street-tuned stance.',
+      'We cut five acrylic rods to 200 mm and connected them with 8 lb monofilament line. Slotted, 3D-printed end caps let us adjust the tension without rebuilding the assembly.',
+      'I modeled the ten rod endpoints as two pentagons rotated 54° relative to each other. Three force balances per node and 20 axial member forces gave me a 30 × 20 equilibrium matrix.',
+      'For the unloaded model, I neglected self-weight and solved A T = 0. I used SciPy to find the null space and linear programming to keep all rods in compression and all cables in tension. I checked that the net force at each node was nearly zero.',
+      'Our Abaqus model predicted −31.393 µε at midspan. The gauge measured −24 µε, a compressive strain 23.6% smaller in magnitude than predicted. We shifted the load away from the gauged rod to keep the rods apart, so the rods carried unequal loads.',
+      'The deployed structure exceeded 150 mm in every direction. When folded, it was slightly too tall for the 150 mm cube. Shortening the rods could improve packing but would also reduce the deployed width.',
     ],
-    tools: ['Chassis Mechanics', 'Suspension Geometry', 'Brake Hydraulics'],
-    schematic: 'coilover-brakes',
-    featured: true,
-    comparisonPhotos: {
-      before: {
-        label: 'Before · Stock Ride Height',
-        caption: 'Baseline factory struts and OEM wheels prior to suspension overhaul.',
-        imagePath: '/assets/aistudio/1000004517_2c7156ad.JPG',
-        objectPosition: '50% 56%',
+    tools: ['Python', 'SciPy', 'Matplotlib', 'SolidWorks', 'Abaqus', '3D printing', 'Strain gauges'],
+    coverImagePath: '/assets/tensegrity/equilibrium.jpg',
+    reportPdfPath: '/assets/tensegrity/report.pdf',
+    galleryFigures: [
+      {
+        title: 'Prototype under a 5 lb load',
+        caption: 'The off-center weight kept adjacent rods apart. The slight tilt of the loading plate shows the uneven deformation.',
+        imagePath: '/assets/tensegrity/load-test.png',
       },
-      after: {
-        label: 'After · Megan Racing Coilovers',
-        caption: 'Lowered stance after Megan Racing coilover, bushing, brake, and wheel installation.',
-        imagePath: '/assets/aistudio/1000014434_608e55b6.JPG',
-        objectPosition: '50% 54%',
+      {
+        title: 'SolidWorks assembly',
+        caption: 'Ten horizontal lines form the two pentagonal rims. Five more lines pull the structure open as it deploys.',
+        imagePath: '/assets/tensegrity/assembly.jpg',
       },
-    },
+      {
+        title: 'Adjustable end caps',
+        caption: 'Wrapping the fishing line around the printed knobs allowed small tension adjustments after tying the knots.',
+        imagePath: '/assets/tensegrity/endcaps.png',
+      },
+      {
+        title: 'Python equilibrium model',
+        caption: 'The black points mark the ten nodes. Red rods carry compression and blue lines carry tension.',
+        imagePath: '/assets/tensegrity/equilibrium.jpg',
+      },
+      {
+        title: 'Abaqus strain analysis',
+        caption: 'We fixed one end of the acrylic rod and applied the resultant cable force at the other. A midpoint probe corresponded to the strain gauge location.',
+        imagePath: '/assets/tensegrity/abaqus.jpg',
+      },
+    ],
+  },
+  {
+    "id": "octoprint",
+    "title": "Raspberry Pi Print Controller",
+    "category": "Mechanical & Hardware",
+    "origin": "Personal Project",
+    "term": "Summer 2025",
+    "location": "Manhattan, IL",
+    "teamContext": "Independent build",
+    "summary": "I connected a 3D printer to a Raspberry Pi to enable remote file uploads through OctoPrint.",
+    "primaryMetricLabel": "Controller",
+    "primaryMetricValue": "Raspberry Pi",
+    "secondaryMetricLabel": "Software",
+    "secondaryMetricValue": "OctoPrint",
+    "highlights": [
+      "I configured OctoPrint to accept remote G-code uploads.",
+      "The setup gave me the option to record timelapses of 3D prints."
+    ],
+    "tools": [
+      "OctoPrint",
+      "Raspberry Pi",
+      "G-code"
+    ]
+  },
+  {
+    "id": "plex",
+    "title": "Linux Media Server",
+    "category": "Mechanical & Hardware",
+    "origin": "Personal Project",
+    "term": "Summer 2025",
+    "location": "Manhattan, IL",
+    "teamContext": "Independent build",
+    "summary": "I converted an older laptop into a local server for photo backups and media streaming.",
+    "primaryMetricLabel": "Platform",
+    "primaryMetricValue": "Linux",
+    "secondaryMetricLabel": "Server",
+    "secondaryMetricValue": "Plex",
+    "highlights": [
+      "I consolidated personal photos and videos on network storage.",
+      "I configured Plex to stream media over the home network."
+    ],
+    "tools": [
+      "Linux",
+      "Plex",
+      "Networking"
+    ]
+  },
+  {
+    "id": "phone",
+    "title": "Smartphone Screen and Battery Repair",
+    "category": "Mechanical & Hardware",
+    "origin": "Personal Project",
+    "term": "Summer 2025",
+    "location": "Manhattan, IL",
+    "teamContext": "Independent repair",
+    "summary": "I restored a damaged smartphone by replacing its screen and battery.",
+    "primaryMetricLabel": "Parts replaced",
+    "primaryMetricValue": "2",
+    "secondaryMetricLabel": "Result",
+    "secondaryMetricValue": "Working phone",
+    "highlights": [
+      "I sourced compatible replacement parts and disassembled the phone.",
+      "I installed the screen and battery, reassembled the device and checked that it worked."
+    ],
+    "tools": [
+      "Microelectronics",
+      "Hardware repair"
+    ]
+  },
+];
+
+export const HERO_METRICS = [
+  {
+    label: 'Research Lab',
+    value: 'Astrodynamics & Space',
+    sub: 'L1 to L2 transfer · 5.30 m/s Δv',
+  },
+  {
+    label: 'Education',
+    value: 'B.S. Aerospace · 2028',
+    sub: 'The University of Alabama · Junior · May 2028',
+  },
+  {
+    label: 'Technical Builds',
+    value: `${PROJECTS.length} Engineering Projects`,
+    sub: `${PROJECTS.filter(p => p.origin === 'School Project').length} academic · ${PROJECTS.filter(p => p.origin === 'Personal Project').length} independent`,
+  },
+  {
+    label: 'Academic Merit',
+    value: '4× UA Scholarships',
+    sub: 'Presidential, Provost, Competitive & Engineering',
   },
 ];
 
@@ -599,12 +728,11 @@ export const SKILL_GROUPS: SkillGroup[] = [
   {
     id: 'cad-fea',
     title: 'CAD, FEA & Aerodynamics',
-    subtitle: 'Structural idealization, fluid meshing, and CFD verification',
+    subtitle: 'Structural idealization, finite element analysis, and airfoil performance',
     items: [
       {name: 'SolidWorks', context: 'Wing box CAD & 2025 linear static FEA'},
       {name: 'Abaqus', context: 'Finite element structural stability analysis'},
       {name: 'XFOIL', context: 'Viscous & inviscid airfoil polars across 6 NACA profiles'},
-      {name: 'ANSYS Fluid', context: 'Airfoil circular-domain meshing & inviscid CFD runs'},
     ],
   },
   {
@@ -615,6 +743,8 @@ export const SKILL_GROUPS: SkillGroup[] = [
       {name: 'Git / GitHub', context: 'Research codebase version control & team collaboration'},
       {name: 'Linux / Command Line', context: 'CLI scripting & scientific computing workflows'},
       {name: 'VS Code', context: 'Primary Python, C++ & MATLAB IDE workflow'},
+      {name: 'OctoPrint', context: 'Remote G-code uploads and optional timelapse recording'},
+      {name: 'Ultimaker Cura', context: '3D printing and slicing'},
       {name: 'Arduino IDE', context: 'Microcontroller prototyping & sensor interfacing'},
       {name: 'SQL Databases', context: 'Inventory tracking & e-commerce integration'},
       {name: 'Microsoft Office Suite', context: 'Engineering reports, WBS & Gantt schedules'},
@@ -642,9 +772,14 @@ export const EXPERIENCES: ExperienceItem[] = [
     period: 'Spring 2026 – Present',
     type: 'Research',
     highlights: [
-      'Hand-derived and numerically integrated CR3BP equations in Python using a custom RKF45 adaptive integrator.',
-      'Built single-shooting and pseudo-arclength continuation solvers for Lyapunov and Halo orbit families, plus invariant manifolds and Poincaré maps.',
-      'Transitioned solvers to ASSET for runtime acceleration while incorporating SRP, drag, gravity, and ΔV propulsion constraints; present weekly to Dr. Rohan Sood.',
+      'Modeled the ephemeris and Circular Restricted 3-Body Problem (CR3BP) dynamics to simulate realistic gravitational environments using Python',
+      'Learned the Astrodynamics Software and Science Enabling Toolkit (ASSET) to allow advanced orbital trajectory optimization',
+      'Designed a single-shooting method utilizing libraries like ASSET’s odePhase and NumPy to generate complete orbital families, including planar Lyapunov and Halo orbits',
+      'Calculated stable and unstable invariant manifolds and generated Poincaré sections to design energy-efficient spacecraft transfer trajectories',
+      'Leveraged ASSET’s optimal control functions to join the generated manifolds to create a low Δv (5m/s) trajectory between L1 and L2 while keeping the throttle control smooth',
+      'Developing and integrating different models such as SRP, drag (NRLMSISE-00), spherical harmonics (pines)',
+      'Learning to compute state estimate covariance and propulsion system mapping',
+      'Present weekly progress to Dr. Rohan Sood and fellow researchers',
     ],
   },
   {
@@ -739,9 +874,9 @@ export const HONORS_AWARDS = [
 
 export const COURSEWORK_SUMMARY = [
   {label: 'Classification', value: 'Junior (Good Standing)'},
-  {label: 'Degree Progress', value: '78% (99 / 123 Credits)'},
-  {label: 'Overall / UA GPA', value: '3.135 / 3.096'},
-  {label: 'Earned + Active', value: '68 Earned · 31 Active'},
+  {label: 'Credits Earned', value: '84 · 72 UA + 12 transfer'},
+  {label: 'Overall GPA', value: '3.2 / 4.0'},
+  {label: 'Spring 2027', value: '15 registered credits'},
 ];
 
 export const COURSEWORK_ITEMS: CourseworkItem[] = [
@@ -914,52 +1049,57 @@ export const COURSEWORK_ITEMS: CourseworkItem[] = [
     title: 'Aerodynamics',
     credits: '3',
     term: 'Fall 2026',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Completed Core',
     discipline: 'Aerospace & ME',
-    status: 'In Progress',
+    status: 'Completed',
+    highlight: 'Grade: B',
   },
   {
     code: 'AEM 341',
     title: 'Aerospace Structures',
     credits: '3',
     term: 'Fall 2026',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Completed Core',
     discipline: 'Aerospace & ME',
-    status: 'In Progress',
+    status: 'Completed',
+    highlight: 'Grade: B-',
   },
   {
     code: 'AEM 351',
     title: 'Aerospace Structures Laboratory',
     credits: '1',
     term: 'Fall 2026',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Completed Core',
     discipline: 'Aerospace & ME',
-    status: 'In Progress',
+    status: 'Completed',
+    highlight: 'Grade: A-',
   },
   {
     code: 'ME 215',
     title: 'Thermodynamics I',
     credits: '3',
     term: 'Fall 2026',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Completed Core',
     discipline: 'Aerospace & ME',
-    status: 'In Progress',
+    status: 'Completed',
+    highlight: 'Grade: A-',
   },
   {
     code: 'AEM 395',
     title: 'Professional Development in Aerospace Engineering',
     credits: '3',
     term: 'Fall 2026',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Completed Core',
     discipline: 'Aerospace & ME',
-    status: 'In Progress',
+    status: 'Completed',
+    highlight: 'Grade: A-',
   },
   {
     code: 'AEM 368',
     title: 'Flight Mechanics',
     credits: '3',
     term: 'Spring 2027',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Spring 2027',
     discipline: 'Aerospace & ME',
     status: 'Preregistered',
   },
@@ -968,7 +1108,7 @@ export const COURSEWORK_ITEMS: CourseworkItem[] = [
     title: 'Compressible Flow',
     credits: '3',
     term: 'Spring 2027',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Spring 2027',
     discipline: 'Aerospace & ME',
     status: 'Preregistered',
   },
@@ -977,9 +1117,57 @@ export const COURSEWORK_ITEMS: CourseworkItem[] = [
     title: 'Engineering Analysis',
     credits: '3',
     term: 'Spring 2027',
-    group: 'Fall 2026 & Spring 2027',
+    group: 'Spring 2027',
     discipline: 'Aerospace & ME',
     status: 'Preregistered',
+  },
+  {
+    "code": "AEM 311",
+    "title": "Fluid Mechanics",
+    "term": "Spring 2026",
+    "credits": "3",
+    "discipline": "Aerospace & ME",
+    "group": "Completed Core",
+    "status": "Completed",
+    "highlight": "Grade: B-"
+  },
+  {
+    "code": "CH 101",
+    "title": "General Chemistry",
+    "term": "Fall 2024",
+    "credits": "4",
+    "discipline": "Math & Science",
+    "group": "Completed Core",
+    "status": "Completed",
+    "highlight": "Grade: B-"
+  },
+  {
+    "code": "ARH 151",
+    "title": "Introduction to Visual Arts",
+    "term": "Fall 2026",
+    "credits": "3",
+    "discipline": "Honors & Gen Ed",
+    "group": "Completed Core",
+    "status": "Completed",
+    "highlight": "Grade: A"
+  },
+  {
+    "code": "ARH 255",
+    "title": "Art History I",
+    "term": "Spring 2027",
+    "credits": "3",
+    "discipline": "Honors & Gen Ed",
+    "group": "Spring 2027",
+    "status": "Preregistered"
+  },
+  {
+    "code": "PY 101",
+    "title": "Introduction to Psychology",
+    "term": "Spring 2027",
+    "credits": "3",
+    "discipline": "Honors & Gen Ed",
+    "group": "Spring 2027",
+    "status": "Preregistered"
   },
   // Senior Sequence (Remaining Core)
   {
